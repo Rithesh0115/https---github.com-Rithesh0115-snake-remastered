@@ -1,0 +1,682 @@
+/**
+ * App.css — Complete premium styling for the Nokia 3310 Snake game.
+ * Features glassmorphism, 3D tactile buttons, glows, and rich LCD rendering.
+ */
+
+/* ═══════════════════════════════════════════════════════════════════════
+   APP LAYOUT
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 30px 20px;
+  user-select: none;
+  perspective: 1000px; /* For potential 3D tilts */
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   PHONE FRAME
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.phone-frame {
+  position: relative;
+  width: var(--phone-width);
+  background: linear-gradient(
+    145deg,
+    var(--phone-body-start) 0%,
+    var(--phone-body-end) 50%,
+    var(--phone-body-start) 100%
+  );
+  border-radius: var(--phone-border-radius);
+  padding: 24px 24px 30px;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.05),
+    0 20px 50px rgba(0, 0, 0, 0.6),
+    0 5px 15px rgba(0, 0, 0, 0.4),
+    inset 0 2px 2px rgba(255, 255, 255, 0.1),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.4);
+  /* Metallic brushed texture */
+  background-image:
+    linear-gradient(145deg, var(--phone-body-start), var(--phone-body-end)),
+    repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(255, 255, 255, 0.01) 2px, rgba(255, 255, 255, 0.01) 4px);
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.phone-frame:hover {
+  transform: translateY(-5px);
+}
+
+/* ─── Earpiece / Speaker Grille ─────────────────────────────────────── */
+
+.phone-earpiece {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 12px;
+  padding: 4px 0;
+}
+
+.earpiece-slot {
+  width: 18px;
+  height: 4px;
+  background: var(--phone-body-edge);
+  border-radius: 2px;
+  box-shadow: 
+    inset 0 1px 2px rgba(0, 0, 0, 0.8),
+    0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* ─── Nokia Branding ────────────────────────────────────────────────── */
+
+.phone-brand {
+  text-align: center;
+  font-family: var(--font-system);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 8px;
+  color: #a0a5b5;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  text-shadow: 
+    0 -1px 1px rgba(0, 0, 0, 0.8), 
+    0 1px 1px rgba(255, 255, 255, 0.15);
+  background: linear-gradient(to bottom, #d0d5e5, #808595);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ─── Screen Bezel ──────────────────────────────────────────────────── */
+
+.phone-screen-bezel {
+  background: linear-gradient(135deg, #151622, #0a0b12);
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow:
+    inset 0 4px 10px rgba(0, 0, 0, 0.8),
+    inset 0 0 2px rgba(0, 0, 0, 0.9),
+    0 2px 0 rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--phone-screen-border);
+  position: relative;
+}
+
+.phone-screen-bezel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.phone-screen-inner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--lcd-bg);
+  box-shadow:
+    inset 0 0 15px rgba(0, 0, 0, 0.2),
+    0 0 15px color-mix(in srgb, var(--lcd-bg) 40%, transparent);
+  transition: background-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   GAME SCREEN / CANVAS
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.game-screen-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 160 / 120;
+  overflow: hidden;
+}
+
+.game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: contrast(1.1) brightness(0.95);
+}
+
+/* Premium LCD overlay: vignette and glass reflection */
+.lcd-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 40%,
+    rgba(0, 0, 0, 0.18) 100%
+  );
+  z-index: 1;
+}
+
+.lcd-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, rgba(255,255,255,0.1) 0%, transparent 40%);
+  z-index: 2;
+}
+
+/* CRT/LCD scanlines effect */
+.lcd-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.04) 2px,
+    rgba(0, 0, 0, 0.04) 4px
+  );
+  z-index: 3;
+  animation: lcd-flicker 8s ease-in-out infinite;
+  mix-blend-mode: overlay;
+}
+
+@keyframes lcd-flicker {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 0.6; }
+  51% { opacity: 0.8; }
+  90% { opacity: 0.65; }
+  91% { opacity: 0.8; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   SOFT KEYS
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.phone-softkeys {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 0 8px;
+}
+
+.softkey {
+  flex: 1;
+  padding: 10px 4px;
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  letter-spacing: 0.5px;
+  border-radius: 8px;
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: var(--btn-shadow);
+  border: 1px solid var(--btn-border);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
+  position: relative;
+  overflow: hidden;
+}
+
+.softkey::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 40%;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.08), transparent);
+}
+
+.softkey:hover {
+  background: var(--btn-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 8px rgba(0, 0, 0, 0.4), inset 0 2px 2px rgba(255, 255, 255, 0.15);
+}
+
+.softkey:active {
+  background: var(--btn-active);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 2px 5px rgba(0, 0, 0, 0.5);
+  transform: translateY(2px);
+}
+
+.softkey-center {
+  font-size: 14px;
+  max-width: 54px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   D-PAD (Modern Tactile)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.phone-dpad-area {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.dpad-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+}
+
+.dpad-middle {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.dpad-btn {
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  font-size: 18px;
+  border-radius: 4px;
+  transition: all 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--btn-border);
+  position: relative;
+}
+
+.dpad-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 100%);
+}
+
+.dpad-btn:hover {
+  background: var(--btn-hover);
+  color: #fff;
+}
+
+.dpad-btn:active,
+.dpad-pressed {
+  background: var(--btn-active) !important;
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.5) !important;
+  color: #888;
+}
+
+.dpad-up {
+  border-radius: 12px 12px 4px 4px;
+  margin-bottom: -1px;
+}
+
+.dpad-down {
+  border-radius: 4px 4px 12px 12px;
+  margin-top: -1px;
+}
+
+.dpad-left {
+  border-radius: 12px 4px 4px 12px;
+  margin-right: -1px;
+}
+
+.dpad-right {
+  border-radius: 4px 12px 12px 4px;
+  margin-left: -1px;
+}
+
+.dpad-center {
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+}
+
+.dpad-ok {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  background: linear-gradient(145deg, #1f2233, #11131c);
+  box-shadow: 
+    0 3px 6px rgba(0, 0, 0, 0.5),
+    inset 0 2px 2px rgba(255, 255, 255, 0.05);
+  border: 1px solid #000;
+  color: #8888aa;
+  transition: all 0.1s ease;
+}
+
+.dpad-ok:hover {
+  background: linear-gradient(145deg, #2a2d44, #1a1c28);
+  color: #a0a4c5;
+}
+
+.dpad-ok:active {
+  transform: scale(0.92);
+  box-shadow: inset 0 4px 8px rgba(0,0,0,0.8);
+}
+
+.dpad-center-dot {
+  width: 10px;
+  height: 10px;
+  background: #0f101a;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.1);
+}
+
+.dpad-arrow {
+  pointer-events: none;
+  opacity: 0.85;
+  filter: drop-shadow(0 -1px 0 rgba(0,0,0,0.5));
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   NUMBER KEYPAD
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.phone-keypad {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 10px;
+}
+
+.keypad-row {
+  display: flex;
+  gap: 6px;
+}
+
+.keypad-btn {
+  flex: 1;
+  padding: 12px 4px 8px;
+  background: var(--keypad-bg);
+  color: var(--keypad-text);
+  font-family: var(--font-system);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  border-radius: 8px;
+  line-height: 1;
+  box-shadow: 
+    0 3px 5px rgba(0, 0, 0, 0.4),
+    inset 0 1px 1px rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.4);
+  transition: all 0.15s ease;
+  cursor: default;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-shadow: 0 -1px 0 rgba(0,0,0,0.5);
+  position: relative;
+  overflow: hidden;
+}
+
+.keypad-btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 35%;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.05), transparent);
+}
+
+.keypad-btn:hover {
+  background: var(--keypad-hover);
+  transform: translateY(-1px);
+}
+
+.keypad-sub {
+  font-size: 7px;
+  color: var(--keypad-sub-text);
+  letter-spacing: 1px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* ─── Phone Bottom ──────────────────────────────────────────────────── */
+
+.phone-bottom {
+  height: 10px;
+  margin-top: 16px;
+  border-radius: 5px;
+  background: rgba(0,0,0,0.2);
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   STATUS BAR (below phone)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.status-bar {
+  display: flex;
+  gap: 20px;
+  margin-top: 24px;
+  font-family: var(--font-system);
+  font-weight: 600;
+  font-size: 12px;
+  color: rgba(255,255,255,0.5);
+  flex-wrap: wrap;
+  justify-content: center;
+  background: rgba(0,0,0,0.2);
+  padding: 8px 16px;
+  border-radius: 20px;
+  backdrop-filter: blur(5px);
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.status-item {
+  white-space: nowrap;
+  letter-spacing: 1px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   CONTROLS HINT
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.controls-hint {
+  display: flex;
+  gap: 24px;
+  margin-top: 16px;
+  font-family: var(--font-system);
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.6);
+  flex-wrap: wrap;
+  justify-content: center;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ACHIEVEMENT TOAST (Glassmorphism)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.achievement-toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--toast-bg);
+  backdrop-filter: var(--toast-blur);
+  -webkit-backdrop-filter: var(--toast-blur);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-bottom: 2px solid var(--toast-border);
+  border-radius: 16px;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  z-index: 1000;
+  animation: toast-slide-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow:
+    0 10px 40px rgba(0, 0, 0, 0.5),
+    0 0 20px rgba(255, 204, 0, 0.15);
+  cursor: pointer;
+  max-width: 90vw;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.achievement-toast:hover {
+  transform: translateX(-50%) translateY(-2px);
+  background: rgba(30, 30, 55, 0.9);
+}
+
+@keyframes toast-slide-in {
+  0% { transform: translateX(-50%) translateY(120px) scale(0.9); opacity: 0; }
+  100% { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+}
+
+.achievement-toast-icon {
+  font-size: 32px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+}
+
+.achievement-toast-content {
+  min-width: 0;
+}
+
+.achievement-toast-title {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--toast-border);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.achievement-toast-name {
+  font-family: var(--font-system);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--toast-text);
+  margin-bottom: 2px;
+}
+
+.achievement-toast-desc {
+  font-family: var(--font-system);
+  font-size: 13px;
+  color: rgba(255,255,255,0.7);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   RESPONSIVE DESIGN
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Small phones */
+@media (max-width: 360px) {
+  :root {
+    --phone-width: 300px;
+    --phone-border-radius: 32px;
+  }
+
+  .phone-frame {
+    padding: 20px 20px 24px;
+  }
+
+  .dpad-btn, .dpad-ok, .dpad-center {
+    width: 50px;
+    height: 50px;
+  }
+  
+  .dpad-btn {
+    font-size: 16px;
+  }
+
+  .keypad-btn {
+    padding: 10px 2px 6px;
+    font-size: 14px;
+  }
+
+  .controls-hint {
+    display: none;
+  }
+}
+
+/* Tablets and larger */
+@media (min-width: 768px) {
+  :root {
+    --phone-width: 380px;
+  }
+
+  .dpad-btn, .dpad-ok, .dpad-center {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+/* Landscape phones — lay out side by side */
+@media (max-height: 650px) and (orientation: landscape) {
+  .app {
+    flex-direction: row;
+    gap: 32px;
+    padding: 16px;
+  }
+
+  :root {
+    --phone-width: 280px;
+  }
+
+  .phone-keypad {
+    display: none;
+  }
+
+  .phone-bottom {
+    display: none;
+  }
+
+  .status-bar {
+    writing-mode: vertical-lr;
+    margin-top: 0;
+    margin-left: 16px;
+  }
+
+  .controls-hint {
+    display: none;
+  }
+}
+
+/* Desktop */
+@media (min-width: 1024px) {
+  :root {
+    --phone-width: 400px;
+  }
+  
+  .phone-frame {
+    box-shadow:
+      0 0 0 2px rgba(255, 255, 255, 0.05),
+      0 30px 60px rgba(0, 0, 0, 0.7),
+      0 10px 25px rgba(0, 0, 0, 0.5),
+      inset 0 2px 2px rgba(255, 255, 255, 0.1),
+      inset 0 -2px 5px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   REDUCED MOTION
+   ═══════════════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   HIGH CONTRAST MODE
+   ═══════════════════════════════════════════════════════════════════════ */
+
+@media (forced-colors: active) {
+  .phone-frame {
+    border: 2px solid CanvasText;
+  }
+
+  .dpad-btn, .softkey, .keypad-btn {
+    border: 1px solid CanvasText;
+  }
+}

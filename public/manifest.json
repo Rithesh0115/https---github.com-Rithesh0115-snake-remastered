@@ -1,0 +1,19 @@
+{
+  "name": "Nokia Snake",
+  "short_name": "Snake",
+  "description": "Classic Nokia 3310 Snake game recreated as a modern web app",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a1a",
+  "theme_color": "#9bbc0f",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='64' fill='%230f380f'/><rect x='96' y='192' width='64' height='64' fill='%239bbc0f'/><rect x='160' y='192' width='64' height='64' fill='%239bbc0f'/><rect x='224' y='192' width='64' height='64' fill='%239bbc0f'/><rect x='288' y='192' width='64' height='64' fill='%239bbc0f'/><rect x='288' y='256' width='64' height='64' fill='%239bbc0f'/><rect x='352' y='320' width='48' height='48' rx='4' fill='%239bbc0f'/></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["games", "entertainment"]
+}
